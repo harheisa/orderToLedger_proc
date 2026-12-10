@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="OutboxRelay.Api/OutboxRelay.Api.csproj" />
+  <Project Path="OutboxRelay.Tests/OutboxRelay.Tests.csproj" />
+</Solution>
