@@ -21,7 +21,8 @@ This service separates **accepting an order** from **delivering it to accounting
 6. Retries transient failures (`5xx`, `408`, `429`, timeouts) with exponential backoff (`2^attempts` seconds) up to 5 failures, then marks the row `Dead`. Permanent rejections (`4xx`) skip retries and go straight to `Dead`.
 7. Exposes `GET /` (status table with a **Retry** button on `Dead` rows), `GET /deliveries?status=...`, and `POST /deliveries/{id}/retry` (atomic `Dead` -> `Pending` reset; `409 Conflict` if already `Pending` or `Sent`).
 
-![Outbox deliveries showing a Sent order and a Dead order with Retry](PASTE_OR_DROP_SCREENSHOT_HERE)
+<img width="1901" height="359" alt="deliveries" src="https://github.com/user-attachments/assets/bb0652d6-bfe3-4b2b-be31-c8d4fb5d09ac" />
+
 
 ## How it works
 
