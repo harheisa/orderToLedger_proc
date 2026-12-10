@@ -52,10 +52,10 @@ Store connection strings in User Secrets (outside Git):
 
 ```powershell
 dotnet user-secrets init --project OutboxRelay.Api
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=outbox_relay;Username=postgres;Password=YOUR_PASSWORD" --project OutboxRelay.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5230;Database=outbox_relay;Username=postgres;Password=YOUR_PASSWORD" --project OutboxRelay.Api
 
 dotnet user-secrets init --project OutboxRelay.Tests
-dotnet user-secrets set "ConnectionStrings:Test" "Host=localhost;Port=5432;Database=outbox_relay_test;Username=postgres;Password=YOUR_PASSWORD" --project OutboxRelay.Tests
+dotnet user-secrets set "ConnectionStrings:Test" "Host=localhost;Port=5230;Database=outbox_relay_test;Username=postgres;Password=YOUR_PASSWORD" --project OutboxRelay.Tests
 ```
 
 Apply migrations and start the API:
@@ -70,13 +70,14 @@ Open `http://localhost:5230/` (match the port printed by `dotnet run`). In produ
 ## Smoke test (Windows PowerShell 5.1)
 
 ```powershell
-\(port = 5230\)body = '{"orderId":201,"amountCents":1990,"currency":"EUR"}'
-\$hmac = [System.Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes("dev-secret"))
-sig = (hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes(\(body)) \vert{} ForEach-Object {\)_.ToString("x2") }) -join ""
+$port = 5230
+$body = '{"orderId":201,"amountCents":1990,"currency":"EUR"}'
+$hmac = [System.Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes("dev-secret"))
+$sig  = ($hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes($body)) | ForEach-Object { $_.ToString("x2") }) -join ""
 
-\(headers = @{ "Idempotency-Key" = "order-201"; "X-Signature" = \)sig }
-Invoke-RestMethod -Method Post "http://localhost:\$port/webhooks/stripe" -Headers headers -Body body -ContentType "application/json"
-Invoke-RestMethod -Method Post "http://localhost:\$port/webhooks/stripe" -Headers headers -Body body -ContentType "application/json"
+$headers = @{ "Idempotency-Key" = "order-201"; "X-Signature" = $sig }
+Invoke-RestMethod -Method Post "http://localhost:$port/webhooks/stripe" -Headers $headers -Body $body -ContentType "application/json"
+Invoke-RestMethod -Method Post "http://localhost:$port/webhooks/stripe" -Headers $headers -Body $body -ContentType "application/json"
 ```
 
 First call returns `duplicate: false`; second returns `duplicate: true` without creating a second outbox row. To watch failure and recovery, set `Ledger:EndpointUrl` in `OutboxRelay.Api/appsettings.Development.json` to `http://localhost:5230/mock-ledger?failStatus=422`, restart, send a new order, remove `?failStatus=422`, restart, and click **Retry** at `/`.
