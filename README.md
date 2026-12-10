@@ -1,5 +1,7 @@
 # Order-to-Ledger Bridge (`OutboxRelay`)
 
+[![CI](https://github.com/harheisa/orderToLedger_proc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/harheisa/orderToLedger_proc/actions/workflows/ci.yml)
+
 ASP.NET Core (.NET 10) + PostgreSQL service that turns paid-order webhooks into accounting vouchers without double-booking or losing orders when accounting is down.
 
 ## Why this exists
